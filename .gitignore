@@ -1,0 +1,5 @@
+acts/
+smoke/
+__pycache__/
+*.pyc
+*.tmp.npz

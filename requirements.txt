@@ -1,0 +1,13 @@
+# GPU extraction (tested: torch 2.8.0+cu128, transformers 5.27.0, diffusers 0.44.0.dev0 from git main)
+torch>=2.8
+transformers>=5.27
+diffusers @ git+https://github.com/huggingface/diffusers.git
+accelerate
+av
+# analysis
+numpy
+scikit-learn
+ripser
+joblib
+matplotlib
+pillow
