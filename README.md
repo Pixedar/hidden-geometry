@@ -65,7 +65,7 @@ Every clip is rendered from a few numbers ([`hg/stimuli.py`](hg/stimuli.py)), so
 | **gravity** | gravity g (5 values) and bounciness e (3 values), 12 random launches each | two hidden physical constants, visible in no single frame | every clip is also shown time-reversed. With e < 1 a reversed bounce *gains* energy, which no real ball does. |
 
 <img src="docs/figures/stimuli_direction.png" width="100%" alt="Three direction clips, every third frame: a ball crossing dark, checkered and sky-gradient backgrounds.">
-<img src="docs/figures/stimuli_gravity.png" width="100%" alt="Gravity clips: a yellow ball falling to the floor, the same clip reversed, and a green ball bouncing.">
+<img src="docs/figures/stimuli_gravity.png" width="45%" alt="Gravity clips: a yellow ball falling to the floor, the same clip reversed, and a green ball bouncing.">
 
 ## What was recorded
 
