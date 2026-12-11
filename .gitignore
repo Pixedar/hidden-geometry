@@ -3,3 +3,4 @@ smoke/
 __pycache__/
 *.pyc
 *.tmp.npz
+pack/

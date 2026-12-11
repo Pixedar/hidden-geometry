@@ -8,7 +8,7 @@ This project tries to measure that object. What is its shape and dimensionality?
 
 The target is **Cosmos 3 Edge**, NVIDIA's 4B omnimodal world model (July 2026). It is a Mixture-of-Transformers in which a language *reasoner* and a diffusion *generator* share attention, so one model both describes and simulates the world. **V-JEPA 2**, Meta's self-supervised video predictor, serves as a second, independent mind. We could not find a published analysis of the internal geometry of Cosmos 3. Parts of E01 replicate known results; see [what is known and what may be new](#what-is-known-and-what-may-be-new).
 
-**E01 (10 December 2026) is a calibrated first look.** Before asking what an unknown structure looks like, the instruments need checking on worlds whose hidden structure is known exactly. A direction of motion is a circle. Two independent motions form a torus. Gravity and the arrow of time are visible in no single frame. Those worlds are deliberately simple, the way a neuroscientist uses moving bars or a rat in an empty box, so that a loop, a torus or an invariance can be recognised when the model builds one. E01 asks what shapes appear, where along the depth of each tower, whether the describing and simulating towers agree, and what the model can say about what it holds. The open-ended investigation of real scenes begins with E02 (see the end).
+**E01 (10 December 2026) is a calibrated first look.** Before asking what an unknown structure looks like, the instruments need checking on worlds whose hidden structure is known exactly. A direction of motion is a circle. Two independent motions form a torus. Gravity and the arrow of time are visible in no single frame. Those worlds are deliberately simple, the way a neuroscientist uses moving bars or a rat in an empty box, so that a loop, a torus or an invariance can be recognised when the model builds one. E01 asks what shapes appear, where along the depth of each tower, whether the describing and simulating towers agree, and what the model can say about what it holds. E02 (11 December 2026) starts the open-ended investigation on real events: see [E02 — what we found](#e02--what-we-found).
 
 <img src="docs/figures/direction_loops.png" width="100%" alt="Grid of small plots: for six streams (rows) and six depths (columns), 24 coloured points for the 24 directions of motion. In the Cosmos vision tower opposite directions lie on top of each other along an arc; in the Cosmos reasoner the arc opens into a loop with depth; in V-JEPA 2 and the Cosmos generator the points form loops.">
 
@@ -123,7 +123,15 @@ bash scripts/run_all.sh          # extract -> analyze -> figures
 python -m hg.viewer --res results --out docs/viewer.html
 ```
 
-Pooled activations (about 600 MB) are not in git. `results/metrics.json` holds every number per layer, and `results/viewer.json` the 3-D coordinates.
+E02 (about 70 minutes on one RTX 4090; clips are downloaded from Hugging Face, see [`data/e02_clips.json`](data/e02_clips.json)):
+
+```bash
+bash scripts/run_e02.sh          # clips -> paths in every stream -> imagined futures -> packed arrays in /workspace/pack
+python -m hg.trajectories --pack /workspace/pack --clips data/e02_clips.json --out results/e02
+python -m hg.figures_e02 --res results/e02 --out docs/figures
+```
+
+Pooled activations (about 600 MB for E01, 3 GB for E02) are not in git. `results/metrics.json` holds every number per layer, and `results/viewer.json` the 3-D coordinates.
 
 Rented containers often report more CPUs than their quota. The Vast box reported 64 but had 12, and unrestricted BLAS threads stalled the analysis. Keep `--jobs × --threads` of `hg.analyze` within the real quota (`cat /sys/fs/cgroup/cpu.max`).
 
@@ -135,6 +143,156 @@ Rented containers often report more CPUs than their quota. The Vast box reported
 * The 3-D viewer and loop plots are projections onto a few principal components, a view of the geometry rather than the geometry itself.
 * The generator stream sees only the first 9 frames, so in the gravity world it often has not seen the bounce. Its numbers for e and for the arrow of time are not comparable with the others.
 * A logit lens is not the Jacobian lens (J-space) of [inward-cognition](https://github.com/Pixedar/inward-cognition). It is the cheap first approximation.
+
+## E02 — what we found
+
+**E02 (11 December 2026) moves from points to paths.** E01 placed each clip at one pooled point. E02 follows each clip through time. For 160 short real videos of unrelated events, it records the path every stream takes through its own space, one point per time step. It then asks whether the *shapes* of those paths have structure that recurs across unrelated phenomena. It is a first, cheap exploration (one rented RTX 4090, about 70 minutes, $0.84 in all). Measurements came before labels, and the controls were fixed before looking.
+
+**Clips.** 160 clips in 14 scene families ([`data/e02_clips.json`](data/e02_clips.json); the videos themselves are not redistributed):
+* 132 from [WISA-80K](https://huggingface.co/datasets/qihoo360/WISA-80K) (Apache-2.0, via its [preprocessed copy](https://huggingface.co/datasets/csusupergear/WISA-80K-wan480p-16fps-81f)). They are drawn at random, 12 for each of its 11 physical-phenomenon labels: melting, solidification, combustion, explosion, gas motion, liquid motion, deformation, collision, elastic motion, rigid-body motion, reflection.
+* 28 hand-picked stock clips from [Mixkit](https://mixkit.co/license/) (via [this mirror](https://huggingface.co/datasets/FastVideo/Mixkit-Src)) of crowds, traffic and clouds, for collective motion and weather.
+
+Each clip gives 33 frames over 4 s (8 fps), plus a second view of the same moment at 16 fps over 2 s.
+
+**What was recorded** ([`hg/extract_e02.py`](hg/extract_e02.py)). Each point is the mean over the spatial tokens of one time step:
+
+| stream | one point per | depths kept |
+|---|---|---|
+| raw pixels, 32 × 32 (appearance baseline) | frame, or pooled to each model's grid | — |
+| Cosmos vision tower (encodes every frame alone) | frame | 4 |
+| V-JEPA 2 encoder | tubelet of 2 frames | 9 |
+| Cosmos reasoner, video tokens (causal: frame *t* sees only frames ≤ *t*) | frame | 8 |
+| Cosmos generator, all frames given clean | latent frame (4 frames) | 8 |
+
+The generator also imagined frames 17–32 from frames 0–16, twice (noise seeds 1 and 2; 20 denoising steps, no guidance). Every stream then watched the imagined videos and the real ones passed through the same VAE.
+
+**Controls** ([`hg/trajectories.py`](hg/trajectories.py)):
+* shuffled frame order;
+* the middle frame frozen for 33 frames, which isolates what position alone does;
+* reversed playback, in V-JEPA 2 with the same frame pairs per tubelet;
+* the 16 fps view, which separates effects tied to physical time from effects tied to token position;
+* held-out scene families and shuffled clip pairings;
+* two noise seeds;
+* 95 % bootstrap intervals over clips.
+
+Paths are standardised per unit, and the mean path over all clips is removed at every time step ("centred"). Raw values are kept in the metrics.
+
+### Label-free first: the shape of the paths
+
+1. **No stream straightens natural events.** Perceptual straightening means a representation turns a video's curved pixel trajectory into a straighter path (see the prior work below). Measured here as the mean turning angle between successive steps of the path:
+   * raw pixels: 82° (frame grid), 84° (tubelet grid), 86° (latent grid);
+   * the Cosmos vision tower: 102–107°;
+   * V-JEPA 2: 108–111°;
+   * the Cosmos reasoner: 107–112°, highest at its last layers;
+   * the generator: 107–112°, against 86° for pixels on its own grid.
+
+   Shuffling the frames pushes every stream to the 120° of unrelated points. So every model path is real but jittery: successive steps partly reverse, and nothing turns less than the pixels. The reasoner's causal integration does not smooth the per-frame path of its vision tower. The pixel baseline is smooth partly because 32 × 32 frames are strongly blurred. "No straightening" therefore holds for pooled codes against this baseline; it is not a verdict on full token arrays.
+
+<img src="docs/figures/e02_shapes.png" width="100%" alt="Four line plots across depth: turning angle per step, straightness, mean-squared-displacement exponent and path dimension for the vision tower, V-JEPA 2, the reasoner and the generator, with shuffled-frame controls and pixel baselines on three time grids.">
+
+*The shape of every clip's path through each stream (centred; median over 160 clips with 95 % intervals; dotted: shuffled frames; black: pixels pooled to each model's time grid).*
+
+2. **A measurement trap: V-JEPA 2's pooled paths ripple with token position.** A frozen clip moves through V-JEPA 2's pooled space faster than a real one. Its paths carry a ripple at 5/16 of a cycle per tubelet:
+   * in real clips;
+   * in the 16 fps view, at the same frequency *per token*, although each token then spans half the time;
+   * in the frozen clip, most strongly.
+
+   Pixels show no such peak. Neither centring nor subtracting each clip's own frozen path removes it, because its phase depends on the content. It inflates V-JEPA 2's fine-scale curvature, so V-JEPA 2's turning angles above should not be read as physics. The same trap produced an apparent arrow of time (finding 6). Any trajectory study of V-JEPA 2 with pooled tubelets needs this control.
+
+3. **Paths of unrelated phenomena share shapes, and the streams agree on them; the scene families do not organise them.** A path's shape is its distance matrix over time, scaled to unit mean: it ignores where the path is and how large it is.
+   * **Shape ignores family.** The share of a clip's 5 nearest shape-neighbours from its own family is near chance: 0.08–0.10 against 0.07. Positions (mean states) are strongly family-specific: 0.19 for the generator, 0.21 for V-JEPA 2, 0.45 for the reasoner, 0.48 for the vision tower.
+   * **Streams agree on shape.** Two streams agree on which clips have similarly shaped paths. This is the Spearman correlation of their shape distances, with every path on a common grid of eight 0.5 s windows; shuffled clip pairings give 0.00 ± 0.06. The first figure is the raw agreement; in brackets, what remains after removing what the pixel paths' shapes explain, with a 95 % interval from half-samples of clips:
+     * vision tower × reasoner: 0.60 (0.54 [0.44, 0.63]);
+     * V-JEPA 2 × generator: 0.41 (0.31 [0.22, 0.38]);
+     * reasoner × generator: 0.32 (0.22 [0.12, 0.30]);
+     * V-JEPA 2 × reasoner: 0.31 (0.19 [0.07, 0.30]);
+     * vision tower × generator: 0.29 (0.16 [0.07, 0.27]);
+     * vision tower × V-JEPA 2: 0.26 (0.11 [0.00, 0.20]).
+
+     Leaving out any one family changes these by at most 0.04. The reasoner's path shapes are mostly those of its own per-frame vision tower. V-JEPA 2 may agree more with the generator than with the reasoner, but the difference is borderline: 0.12 [0.00, 0.25]. It is tempting to read this as E01's split between simulating and describing towers. But the grouping also follows the input encoder: images encoded frame by frame (the vision tower, then the reasoner) against space-time encoded jointly (V-JEPA 2's tubelets, the generator's video latents). E02 cannot separate the two readings.
+   * **What the shape is** (labels used only from here on). The first axis of shape is the same in every stream: steady progression against stationary fluctuation. At one end are paths that keep leaving where they started (straightness and departure correlate 0.6–0.9 with it): clouds, deformation, rigid-body motion. At the other are paths that wander and return: crowds, flames, elastic bouncing. Pixels show the same axis, more weakly (0.35–0.56). It is a familiar distinction, not an unknown one. The shared structure is real and crosses phenomena, but its main axis has a name.
+
+4. **The describer's path opens up as it watches.** In the reasoner, the second half of a clip's path spans more dimensions than the first half (participation ratio). The difference grows with depth:
+   * +0.1 at layer 0, +1.5 at layer 8, +3.0 at layer 28;
+   * reversed playback: +0.9 to +2.4;
+   * the 16 fps view: +1.4 to +3.4 at the same *token* positions, although they cover half the time;
+   * shuffled frames: −0.4 to +0.6 at layers 8–24;
+   * V-JEPA 2, the vision tower, the generator and pixels: within ±0.4.
+
+   So the opening follows how many coherent frames the causal reasoner has integrated, not physical time and not the direction of time. It is a property of how the describer accumulates context, not of the events.
+
+5. **Change has a subspace of its own, but not because of time.** Take the direction of each clip's change (the linear trend of its path). Fit 8 axes on all families but one, then measure how much of the held-out family's change falls inside them:
+   * V-JEPA 2: 0.36–0.56 (8 random axes: 0.008);
+   * the axes along which clips *differ* capture 0.43 at the input and 0.05 at the last layer. Deep in V-JEPA 2, the directions in which a clip changes are nearly orthogonal to the directions in which clips differ. Pixels keep them mixed (0.25 against 0.27).
+   * Shuffled frames give the same capture (0.32–0.59). So this subspace collects any within-clip variation, not the temporal order of events.
+   * The generator behaves like V-JEPA 2: 0.19–0.37 beyond its input layer (shuffled 0.24–0.44; the axes along which clips differ: 0.06–0.17).
+   * The reasoner: 0.14–0.21 (shuffled 0.13–0.26).
+
+   Identification: the reasoner's main change axis follows how much motion a clip has (Spearman −0.4 to −0.5 with motion energy).
+
+<img src="docs/figures/e02_change_and_scale.png" width="100%" alt="Three panels: share of a held-out family's change direction captured by 8 change axes of the other families, by depth, with shuffled-frame and between-clip-axis baselines; temporal spectra of the paths at 8 and 16 fps; mean squared displacement against time lag on log axes.">
+
+*Left: change inside a shared subspace (finding 5). Middle: V-JEPA 2's ripple sits at the same frequency per token at both frame rates (finding 2). Right: displacement against lag at two time scales (finding 7).*
+
+6. **No arrow of time in the shape of the paths.** With the same frame pairs per tubelet, playing a clip backwards changes V-JEPA 2's turning angle by −0.17 to +0.18°, and every interval includes 0. A first version that shifted the tubelet pairing by one frame showed a spurious +1.5 to +2.2°. The reasoner: −0.04 to −0.21°, with 40–50 % of clips bending more when reversed. The generator: −1.0° in its first layers, where its causal video encoder treats the first frame on its own, and within ±0.2° deeper. [Figure](docs/figures/e02_arrow_of_time.png).
+
+7. **Multiscale.** In every model, displacement grows with time lag far more slowly than in pixels. The mean squared displacement exponent is 0.2–0.6 in the models, against 0.8–0.9 in pixels. At sub-second scales the pooled paths are dominated by jitter, and their slow structure shows only at longer lags.
+
+### Imagined against observed (E01's open question)
+
+<img src="docs/figures/e02_imagined_frames.jpg" width="70%" alt="Rows of frames for melting, explosion, combustion, liquid motion, deformation and gas motion: the real clip, then two imagined continuations. The imagined frames often switch to an unrelated grey scene right after the given frames.">
+
+*Six WISA-80K clips. Frames 0–16 were given; frames 20–32 are real (top row of each block) or imagined by the generator with two noise seeds. Several imagined futures cut to a new scene.*
+
+<img src="docs/figures/e02_imagined.png" width="100%" alt="Four panels: the cosine between imagined and real change by depth, with a mean-reversion baseline and the match after projecting it out; seed-to-seed agreement; match for continuous versus scene-cutting imaginations; and the ratio of imagined to real change size.">
+
+8. **The generator's imagined futures are consistent, but they are not the real future, and half of them leave the scene.** The generator was given frames 0–16 and imagined frames 17–32, twice. Each stream then watched the imagined video and the real one, both passed through the same VAE. The comparison is between changes: from the last given frame to the future frames.
+   * **Drift back towards the average clip explains much of the apparent match.** That drift alone matches the real change at 0.15–0.39 (cosine). The imagined change matches at 0.18–0.34; other clips match at 0.00.
+   * **Beyond that drift, the imagined change still points towards the same clip's real change.** Generator 0.08–0.21, V-JEPA 2 0.08–0.27, reasoner 0.13–0.20. The right clip ranks in the top 5–33 % of 160, and in the top 5 % in the reasoner's last layers.
+   * **Two imaginations agree with each other far more than with reality:** 0.41–0.65 beyond the drift. The imagined change is also 1.2–2.7 times larger than the real one.
+   * **Half the imagined futures cut to a new scene.** Pixel continuity with the last given frame has a median of 0.78 for real futures and 0.59 for imagined ones. 24 % of imagined futures fall below 0.3, against 9 % of real ones. Only 47 % of clips kept the scene in both seeds. In those, agreement beyond the drift is higher:
+     * reasoner: 0.15–0.26, against 0.11–0.16 where the scene broke;
+     * V-JEPA 2, beyond its first third: 0.13–0.23, against 0.03–0.09.
+   * **Inside the generator while it imagines**, the imagined tokens' change agrees with the observed change at only 0.03–0.13 beyond the drift, from layer 4 on, at every denoising step.
+   * **This is a negative result about the setup as much as about the model.** On two test clips, the scene still broke with guidance 6 and 35 steps, with prompt templates on, at a frame rate of 24, and with the reasoner's own caption as prompt. A longer generation (93 frames) from 2 given latent frames continued one of the two. E01's imagined frames came from the same short, square setup. So E01's finding 4 describes information flowing into the noisy frames, not a coherent imagined continuation.
+
+### What E02 establishes, and what it does not
+
+**Established, within this setup:**
+* Pooled paths through all four model streams are more jagged than pixel paths. None of them straightens.
+* V-JEPA 2's pooled tubelet paths carry a ripple locked to token position. It mimics both curvature and an arrow of time.
+* Path shapes do not follow phenomenon families, yet different models agree on them beyond what pixels explain. Their main axis, steady progression against stationary fluctuation, cuts across families.
+* The reasoner's path gains dimensions as it integrates coherent frames. The gain follows token count, not physical time.
+* Within-clip change lives in a shared subspace. Deep in V-JEPA 2 and the generator, that subspace is nearly orthogonal to the axes along which clips differ. It is equally present for shuffled frames, so it is not about the order of events.
+* In this setup, imagined futures are self-consistent but do not reproduce the observed change, and about half of them cut to a new scene.
+
+**Not established:**
+* That the models use any of this geometry. Nothing here is causal.
+* Anything about geometry that mean pooling destroys, or about full-resolution pixels.
+* Whether V-JEPA 2 agrees with the generator because both simulate, or because both encode space and time jointly.
+* Whether imagination configured to the model's training regime (resolution, frame rate, length) would match the real future.
+* Any unfamiliar structure. Everything E02 found either has a familiar name or is a measurement artefact. That is the honest summary of this first pass.
+
+**What E02 suggests next:**
+* trajectories of token arrays rather than means;
+* imagination in the generator's native regime before comparing geometries;
+* an intervention along the shared change subspace, to test whether it carries change or only variance.
+
+### Closest prior work
+
+* **Perceptual straightening.** [Hénaff, Goris & Simoncelli 2019](https://www.nature.com/articles/s41593-019-0377-4) proposed that human vision straightens the curved pixel trajectories of natural videos. [*Temporal Straightening for Latent Planning*](https://arxiv.org/abs/2603.12231) (ICML 2026) regularises a JEPA world model towards straight latent paths and reports that the prediction objective alone straightens them somewhat. [CroBo](https://arxiv.org/abs/2603.13904) measures 103° per step for DINOv2 on natural videos, against 75° for its dynamics-aware encoder. E02's per-frame vision tower (102–107°) agrees with that DINOv2 figure. What E02 adds is the same measurement for Cosmos 3's reasoner and generator and for V-JEPA 2 against matched controls, and the finding that none of them straightens pooled paths.
+* **The arrow of time in multimodal models.** [Xue, Luo & Grauman 2025](https://vision.cs.utexas.edu/projects/SeeAoT/) (NeurIPS) find that large multimodal models answer most video questions equally well with frames forward, shuffled or reversed. [Matta et al. 2025](https://arxiv.org/abs/2510.26241) build a psychophysics benchmark for it. E02 finds the same insensitivity in the *shape* of internal paths, after removing an artefact that mimics an arrow of time.
+* **Imagined against real futures.** [Physics-IQ](https://arxiv.org/abs/2501.09038) (Motamed et al., WACV 2026) compares video models' continuations of real clips with the real continuations in pixel space and finds weak physical understanding. E02 makes the comparison inside the models' representations, per clip, against shuffled-pair nulls.
+* **Convergence across models** ([Platonic Representation Hypothesis](https://arxiv.org/abs/2405.07987); [*What Converges? Structure over Geometry*](https://arxiv.org/abs/2609.27252)) has been measured on points. E02's shape agreement measures it on paths, with appearance partialled out.
+
+### Limits of E02
+
+* Every point is a mean over space. Pooling created V-JEPA 2's ripple and may hide geometry that lives in where things are.
+* The pixel baseline is a 32 × 32 blur, which makes pixel paths smooth. A full-resolution or optical-flow baseline would be fairer to the models.
+* Each clip lasts 4 s, at two time scales, with 9–33 points per path, so higher-order shape features are coarse.
+* The family labels come from WISA-80K. They name the physics involved, not the visual event, and several overlap (collision, rigid-body motion, elastic motion).
+* The generator imagined with 20 denoising steps, no guidance and a neutral prompt; better-quality imagination may behave differently.
+* One model of each kind, and no causal tests: nothing here shows that the models *use* these geometries.
 
 ## Where this goes next
 
@@ -151,12 +309,7 @@ E01's measurements were fixed in advance: known variables, one pooled point per 
 | about 60 % shared neighbourhoods | what is shared beyond appearance and semantics |
 | readable but not said | whether that geometry takes part in producing the answer at all |
 
-* **E02, the latent world as trajectories.** A small, cheap, open-ended exploration. Take a few hundred diverse natural events that share no appearance or mechanism (ice melting, a crowd dispersing, a sound fading, a structure collapsing, a wave losing its shape). For each, record its *path* through every stream's latent space over time, not one pooled point. Then look before labelling:
-  * Do recurring trajectory shapes or relations appear across unrelated phenomena, including ones we have no names for?
-  * How do intrinsic dimension and multiscale organisation change along a trajectory?
-  * How do E01's elementary shapes combine as scenes get richer?
-
-  Labels and baselines come only afterwards, to identify what a found structure is. Controls are built in from the start: held-out scene families, several noise seeds, appearance baselines, shuffled pairs and uncertainty estimates.
+* **E02, the latent world as trajectories: done**, see [E02 — what we found](#e02--what-we-found). Paths through every stream for 160 real events, with controls built in. No straightening, no arrow of time in path shape, a token-position artefact in V-JEPA 2, path shapes that cross phenomenon families and on which models agree beyond pixels, and imagined futures that are consistent but not real. Nothing unfamiliar yet.
 * **E03, what survives a change of manifestation.** Use genuinely different manifestations of the same event: synchronized first- and third-person cameras, narration and audio from [Ego-Exo4D](https://ego-exo4d-data.org/). Its licence must be accepted before download, and a small subset is enough. The question is whether the *changes* within an event keep a common organisation across observers and descriptions. Here E01's imagined frames get their real test: generate the future of a clip, then compare that geometry with the same future frames when actually observed.
 * **E04, is the geometry causally real?** Intervene on whatever structures E02 and E03 find, and on E01's readable-but-unsaid direction. Does the answer change? Does the imagined future move? Does a change propagate coherently through prediction, description and generation, including for unfamiliar events? A small intervention moves forward as soon as something promising appears.
 * **E05, more manifestations of reality.** Sound and other modalities with Cosmos 3 Nano (16B, with audio, on one 48–80 GB GPU), then LTX-2, and Atlas when its weights are released. How do the structures change when a system's access to reality becomes richer?
