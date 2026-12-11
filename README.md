@@ -14,9 +14,13 @@ The target is **Cosmos 3 Edge**, NVIDIA's 4B omnimodal world model (July 2026). 
 
 **E01 (10 December 2026) is a calibrated first look.** Before asking what an unknown structure looks like, the instruments need checking on worlds whose hidden structure is known exactly. A direction of motion is a circle. Two independent motions form a torus. Gravity and the arrow of time are visible in no single frame. Those worlds are deliberately simple, the way a neuroscientist uses moving bars or a rat in an empty box, so that a loop, a torus or an invariance can be recognised when the model builds one. E01 asks what shapes appear, where along the depth of each tower, whether the describing and simulating towers agree, and what the model can say about what it holds. E02 (11 December 2026) starts the open-ended investigation on real events: see [E02 — what we found](#e02--what-we-found).
 
-<img src="docs/figures/direction_loops.png" width="100%" alt="Grid of small plots: for six streams (rows) and six depths (columns), 24 coloured points for the 24 directions of motion. In the Cosmos vision tower opposite directions lie on top of each other along an arc; in the Cosmos reasoner the arc opens into a loop with depth; in V-JEPA 2 and the Cosmos generator the points form loops.">
+<details><summary>E01's original sparse view: 24 directions, six fixed layers (flat, first two principal components)</summary>
+
+<img src="docs/figures/direction_loops.png" width="70%" alt="Grid of small plots: for six streams (rows) and six depths (columns), 24 coloured points for the 24 directions of motion. In the Cosmos vision tower opposite directions lie on top of each other along an arc; in the Cosmos reasoner the arc opens into a loop with depth; in V-JEPA 2 and the Cosmos generator the points form loops.">
 
 *The 24 directions of motion inside each stream (hue = direction, first two principal components). Where opposite colours coincide (red on cyan), the pooled activity holds only the axis of motion. Where they spread around a loop, it also holds which way the ball moves.*
+
+</details>
 
 ## What E01 found
 
@@ -68,8 +72,7 @@ Every clip is rendered from a few numbers ([`hg/stimuli.py`](hg/stimuli.py)), so
 | **torus** | a red and a blue ball moving in independent directions, 16 × 16 | a torus (circle × circle) | fixed background |
 | **gravity** | gravity g (5 values) and bounciness e (3 values), 12 random launches each | two hidden physical constants, visible in no single frame | every clip is also shown time-reversed. With e < 1 a reversed bounce *gains* energy, which no real ball does. |
 
-<img src="docs/figures/stimuli_direction.png" width="100%" alt="Three direction clips, every third frame: a ball crossing dark, checkered and sky-gradient backgrounds.">
-<img src="docs/figures/stimuli_gravity.png" width="45%" alt="Gravity clips: a yellow ball falling to the floor, the same clip reversed, and a green ball bouncing.">
+<img src="docs/figures/stimuli_direction.png" width="49%" alt="Three direction clips, every third frame: a ball crossing dark, checkered and sky-gradient backgrounds."> <img src="docs/figures/stimuli_gravity.png" width="49%" alt="Gravity clips: a yellow ball falling to the floor, the same clip reversed, and a green ball bouncing.">
 
 ## What was recorded
 
