@@ -128,10 +128,12 @@ class Torus(World):
         return [dict(theta1=a, theta2=b, i1=i, i2=j)
                 for i, a in enumerate(self.THETAS) for j, b in enumerate(self.THETAS)]
 
+    RED_AT, BLUE_AT = (80.0, 128.0), (176.0, 128.0)   # path centres (x, y); theta1 = red ball
+
     def _render(self, it):
         bg = background('dark')
-        p1 = _straight_path(np.array([80.0, 128.0]), it['theta1'], 90.0)
-        p2 = _straight_path(np.array([176.0, 128.0]), it['theta2'], 90.0)
+        p1 = _straight_path(np.array(self.RED_AT), it['theta1'], 90.0)
+        p2 = _straight_path(np.array(self.BLUE_AT), it['theta2'], 90.0)
         frames = []
         for (x1, y1), (x2, y2) in zip(p1, p2):
             f = bg.copy()
@@ -145,6 +147,24 @@ class TorusDense(Torus):
     """The two-ball world sampled 48 x 48 (7.5 degree steps), for dense visualisation."""
     name = 'torus_dense'
     THETAS = np.deg2rad(np.arange(48) * 7.5)
+
+
+class Torus24(Torus):
+    """Controls for the up/down lead of the dense views, 24 x 24 (15 degree steps)."""
+    name = 'torus24'
+    THETAS = np.deg2rad(np.arange(24) * 15.0)
+
+
+class TorusSwap(Torus24):
+    """Positions swapped: red ball on the right, blue on the left."""
+    name = 'torus_swap'
+    RED_AT, BLUE_AT = (176.0, 128.0), (80.0, 128.0)
+
+
+class TorusRot(Torus24):
+    """Scene turned 90 degrees: red ball on top, blue below."""
+    name = 'torus_rot'
+    RED_AT, BLUE_AT = (128.0, 80.0), (128.0, 176.0)
 
 
 class DirectionDense(World):
@@ -220,7 +240,7 @@ class Gravity(World):
         return v[::-1].copy() if it['reversed'] else v
 
 
-WORLDS = {w.name: w for w in (Direction, Torus, Gravity, TorusDense, DirectionDense)}
+WORLDS = {w.name: w for w in (Direction, Torus, Gravity, TorusDense, DirectionDense, Torus24, TorusSwap, TorusRot)}
 
 
 def contact_sheet(world, indices, path, every=3):

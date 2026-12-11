@@ -119,7 +119,7 @@ class CosmosReason:
 
     @torch.inference_mode()
     def __call__(self, videos, world):
-        question, words = QUESTIONS[world.replace('_dense', '')]
+        question, words = QUESTIONS[world.split('_')[0].rstrip('0123456789')]
         text = self.prompt(question)
         ids = self._ids(words)
         rows = {k: [] for k in ('vis', 'llm_video', 'llm_last', 'lens')}
@@ -187,7 +187,7 @@ class CosmosGen:
                 self.pipe(prompt=GEN_PROMPT, video=frames, condition_frame_indexes_vision=self.COND,
                           num_frames=len(frames), height=self.SIZE, width=self.SIZE, fps=24.0,
                           num_inference_steps=20, guidance_scale=1.0, output_type='latent',
-                          generator=torch.Generator('cuda').manual_seed(0),
+                          generator=torch.Generator('cuda').manual_seed(int(os.environ.get('HG_SEED', '0'))),
                           add_resolution_template=False, add_duration_template=False,
                           enable_safety_check=False)
             except _Stop:

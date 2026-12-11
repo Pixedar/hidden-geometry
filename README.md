@@ -160,7 +160,32 @@ What the dense views show, descriptively (one noise seed, in-sample, no causal t
   * reasoner, layer 28: horizontal *over* vertical for both balls (blue 7 vs 4 %, red 6 vs 4 %);
   * V-JEPA 2: roughly balanced.
 
-  So the simulating side increasingly favours up/down motion, and the right-hand ball, while the describing side does the opposite. Why is open: a gravity prior, the generator's frame layout, and the colour contrast of the blue ball are all candidates. It is a lead, not a finding.
+  So the simulating side increasingly favours up/down motion, and the right-hand ball, while the describing side does the opposite. Candidate explanations were a gravity prior, the generator's frame layout, and the colour contrast of the blue ball. The controls below test them.
+
+#### Controls: what the up/down preference is about
+
+Four more conditions, 24 × 24 two-ball clips each ([`hg/updown.py`](hg/updown.py), [`results/updown.json`](results/updown.json)):
+* the same layout;
+* the same layout with generator noise seed 1;
+* positions swapped (red right, blue left);
+* the scene turned 90° (red on top, blue below), so that the axis joining the balls becomes vertical.
+
+The measure is the share of z-scored activity explained by each ball's horizontal (cos) and vertical (sin) motion, in image coordinates. The shuffled-clip floor is 0.1–0.4 %. The plot shows the last layer.
+
+<img src="docs/figures/updown_controls.png" width="85%" alt="Bar charts. Top row, Cosmos reasoner: horizontal motion beats vertical when the balls are side by side, vertical beats horizontal when the scene is turned 90 degrees. Bottom row, Cosmos generator imagined frames: vertical motion dominates in every condition; when the balls are side by side the right-hand ball dominates whatever its colour; stacked balls are about equal.">
+
+* **The generator's preference for vertical motion survives every control.** In its imagined frames at the last layer, vertical beats horizontal for both balls in all four conditions and both noise seeds:
+  * layout as above: 31 vs 11 % (right-hand ball);
+  * seed 1: 26 vs 9 %;
+  * swapped: 21 vs 7 %;
+  * turned 90°: 22 vs 7 % and 19 vs 6 %.
+
+  It holds whether vertical is the axis joining the balls (turned 90°) or across it (side by side). So it is tied to the image's own up/down axis, not to the balls' relation. The given frames show the same, more weakly.
+* **"The blue ball" was wrong: it is the right-hand position.** When the colours swap places, the dominant ball swaps with them: the red ball on the right now carries 21 % against 12 % for the blue on the left. Stacked balls are about equal. Why the generator weights the right half of the frame is open: candidates include the order of its spatial tokens and its attention to the given frames.
+* **The describing side follows the axis joining the balls.** The reasoner favours horizontal motion when the balls sit side by side (6–7 vs 4–5 %). It flips to vertical when they are stacked (8 vs 4 % and 7 vs 3 %). Its strongest motion component is therefore motion towards or away from the other ball: a relational frame. The simulator keeps a frame anchored to the image's vertical.
+* **V-JEPA 2** is roughly balanced side by side and favours vertical when the balls are stacked (11–15 vs 4–9 %). It sits between the two.
+
+The same scene is held in different reference frames: the describing side by the relation between the objects, the simulating side by the image's up/down axis, with a side bias. Up/down is the axis gravity acts along, so a gravity-aligned prior in a model trained on real video is the obvious hypothesis. Nothing here tests it causally: there is one model of each kind, and the measure is linear and in-sample. The next step would be to steer along the generator's vertical axis and see whether imagined motion bends.
 
 ## Reproduce
 
