@@ -302,6 +302,8 @@ E01's measurements were fixed in advance: known variables, one pooled point per 
 * **More predefined physics probes.** The calibration worlds have done their job, and the bouncing balls are not refined further unless a specific question needs it.
 * **Decorative embedding maps.** A 3-D projection is not the geometry of a 2,048-dimensional space. Two moments of one video are not two viewpoints of one event. And video–caption agreement is partly built in by paired training.
 
+The roadmap is not a queue. An unusual finding is followed before the next planned step. E02 found nothing unusual, so its leads below are proposals, not commitments.
+
 | E01 lead | what to ask next |
 |---|---|
 | direction loops, crumpled higher harmonics | how elementary shapes combine as the world gets richer; are the higher harmonics meaningful structure or artefact? |
