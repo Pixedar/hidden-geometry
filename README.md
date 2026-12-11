@@ -142,6 +142,7 @@ Rented containers often report more CPUs than their quota. The Vast box reported
 * Linear probes, one noise seed, no error bars, no held-out scene families, no shuffled-pair controls, and raw pixels as the only appearance baseline.
 * The 3-D viewer and loop plots are projections onto a few principal components, a view of the geometry rather than the geometry itself.
 * The generator stream sees only the first 9 frames, so in the gravity world it often has not seen the bounce. Its numbers for e and for the arrow of time are not comparable with the others.
+* The reasoner was told the wrong frame times. Its processor ignored `fps=8` and stamped the 17 frames at 24 fps, so it was told each clip lasted 0.7 s rather than 2.1 s. E02 passes explicit video metadata.
 * A logit lens is not the Jacobian lens (J-space) of [inward-cognition](https://github.com/Pixedar/inward-cognition). It is the cheap first approximation.
 
 ## E02 — what we found
