@@ -119,7 +119,7 @@ class CosmosReason:
 
     @torch.inference_mode()
     def __call__(self, videos, world):
-        question, words = QUESTIONS[world]
+        question, words = QUESTIONS[world.replace('_dense', '')]
         text = self.prompt(question)
         ids = self._ids(words)
         rows = {k: [] for k in ('vis', 'llm_video', 'llm_last', 'lens')}

@@ -113,6 +113,44 @@ The background stays decodable at 100 % in every stream at every layer: appearan
 
 [`docs/viewer.html`](docs/viewer.html) is self-contained. Download it and open it in a browser to rotate the direction loop or the torus at any layer of any stream.
 
+### Dense views (11 December 2026)
+
+The E01 grids were too sparse to see a shape: 16 × 16 two-ball clips and 24 directions. [`docs/dense_viewer.html`](docs/dense_viewer.html) shows the same worlds sampled densely:
+* 2,304 two-ball clips (48 × 48 directions, 7.5° steps);
+* 360 one-ball directions (1° steps, one background, no jitter).
+
+It covers five streams: V-JEPA 2, the Cosmos vision tower, the reasoner's video tokens, and the generator's given and imagined frames.
+
+How to read it:
+* Every point is one clip's real recorded activity (mean over tokens). Nothing is fitted to an ideal shape.
+* The default view is a linear projection: the top PCs of the z-scored activity at each layer.
+* Layers are only rotated and rescaled onto each other, so the animation through depth does not flip.
+* Grid lines join clips that are neighbours in the *input*. Where the model tears, folds or twists the input grid, the lines tangle.
+* An Isomap view is offered, but it can make a shape look tidier than it is.
+* Code: [`hg/dense_view.py`](hg/dense_view.py), [`hg/dense_viewer.py`](hg/dense_viewer.py). Coordinates: [`results/dense_view.json`](results/dense_view.json). The GPU part was an RTX 4090 on Vast.ai, about 40 minutes of extraction.
+
+**Grid-neighbour score** is the share of each clip's 8 nearest neighbours (in 50 PCs) that are also its neighbours on the input grid. Chance is about 0.004 for two balls and 0.02 for one. The table gives best layer and last layer.
+
+| stream | two balls, best | two balls, last | one ball, best | one ball, last |
+|---|---|---|---|---|
+| V-JEPA 2 | 0.71 (L23) | 0.70 | 0.80 (L23) | 0.80 |
+| Cosmos vision tower | 0.33 | 0.33 | 0.47 | 0.47 |
+| reasoner, video tokens | 0.67 (L13) | 0.66 | 0.92 (L28) | 0.92 |
+| generator, given frames | 0.76 (L15–17) | 0.59 | 0.95 (L11) | 0.81 |
+| generator, imagined frames | 0.70 (L13) | 0.44 | 0.94 (L13) | 0.71 |
+
+What the dense views show, descriptively (one noise seed, in-sample, no causal tests):
+* **No stream holds a clean doughnut.** Even the best two-ball surfaces are ragged, folded sheets: about 70 % of each clip's nearest neighbours are input neighbours, never 95 %. The single-direction loop is far cleaner (up to 0.95 in the generator). So the second ball does not simply add a second clean circle.
+* **The vision tower folds every direction onto its opposite.** In the one-ball world, θ and θ + 180° get *identical* pooled codes (distance 0.0, against 50 for θ + 90°). Each frame is encoded alone and the path is centred, so the same set of frames arrives in reverse order. Its loop is traversed twice. This is a property of the measurement (pooling an order-free code), as E01 already noted, now visible as a fold.
+* **The generator's surface is cleanest midway and degrades towards the output.** In its imagined frames, one axis takes over at the last layers: PC1 carries 53 % of the variance at layer 28, and the shape stretches into a spike.
+* **That axis is mostly the blue ball's vertical motion.** The sine of the blue ball's direction correlates −0.74 with PC1 there. Measured as variance explained by each motion component, it is:
+  * generator, imagined frames, layer 28: blue vertical 30 %, blue horizontal 12 %, red vertical 5 %, red horizontal 4 %;
+  * generator, given frames, layer 28: 22 / 13 / 10 / 9 %;
+  * reasoner, layer 28: horizontal *over* vertical for both balls (blue 7 vs 4 %, red 6 vs 4 %);
+  * V-JEPA 2: roughly balanced.
+
+  So the simulating side increasingly favours up/down motion, and the right-hand ball, while the describing side does the opposite. Why is open: a gravity prior, the generator's frame layout, and the colour contrast of the blue ball are all candidates. It is a lead, not a finding.
+
 ## Reproduce
 
 One 24 GB GPU. E01 ran on an RTX 4090 rented on Vast.ai: about 15 minutes of extraction, a few minutes of analysis, under one dollar.

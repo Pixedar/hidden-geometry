@@ -141,6 +141,29 @@ class Torus(World):
         return _to_uint8(frames)
 
 
+class TorusDense(Torus):
+    """The two-ball world sampled 48 x 48 (7.5 degree steps), for dense visualisation."""
+    name = 'torus_dense'
+    THETAS = np.deg2rad(np.arange(48) * 7.5)
+
+
+class DirectionDense(World):
+    """One red ball on the dark background in 360 directions (1 degree steps), no jitter."""
+    name = 'direction_dense'
+
+    def _items(self):
+        return [dict(theta=np.deg2rad(d), theta_idx=d) for d in range(360)]
+
+    def _render(self, it):
+        bg = background('dark')
+        frames = []
+        for x, y in _straight_path(np.array([S / 2, S / 2]), it['theta'], 150.0):
+            f = bg.copy()
+            draw_ball(f, x, y, 15, COLORS['red'])
+            frames.append(f)
+        return _to_uint8(frames)
+
+
 class Gravity(World):
     name = 'gravity'
     GS = [1.5, 2.5, 3.5, 4.5, 5.5]          # px / frame^2
@@ -197,7 +220,7 @@ class Gravity(World):
         return v[::-1].copy() if it['reversed'] else v
 
 
-WORLDS = {w.name: w for w in (Direction, Torus, Gravity)}
+WORLDS = {w.name: w for w in (Direction, Torus, Gravity, TorusDense, DirectionDense)}
 
 
 def contact_sheet(world, indices, path, every=3):
