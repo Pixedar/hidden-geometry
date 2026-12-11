@@ -2,6 +2,10 @@
 
 **What shape does the world take inside a world model?**
 
+<img src="docs/figures/dense_two_balls.gif" width="100%" alt="Five 3-D point clouds side by side, one per stream (V-JEPA 2, Cosmos vision tower, Cosmos reasoner, Cosmos generator given frames, Cosmos generator imagined frames), slowly rotating and morphing from the first layer to the last. Each of the 2,304 points is one two-ball clip, coloured by the two balls' directions.">
+
+*2,304 two-ball clips inside five streams, morphing from input to output. Every point is one clip's real recorded activity (linear PCA, nothing fitted to an ideal shape). **[Open the interactive viewer](https://pixedar.github.io/projects/hidden-geometry/)** (also [`docs/dense_viewer.html`](docs/dense_viewer.html)), and see [Dense views](#dense-views-11-december-2026).*
+
 A generalist world model is forced to reconcile many manifestations of the same reality. It has to see a scene, describe it, simulate how it continues, and keep it consistent across viewpoints and moments. Each manifestation alone could be represented in its own way. Requiring them to agree might make something more unified crystallize inside the model: an abstract geometric object from which all of them can be derived, and whose shape may be stranger than the 3-D world it renders.
 
 This project tries to measure that object. What is its shape and dimensionality? How does it change with depth? Is it organised by appearance, meaning or dynamics? And where do different ways of knowing the same reality converge on one structure: seeing and describing, describing and simulating, one model and a completely different one? Is that structure discovered or invented? The [Platonic Representation Hypothesis](https://arxiv.org/abs/2405.07987) predicts convergence across independently trained models. The question here is what the converged structure looks like, especially inside a single model that unites several ways of knowing.
@@ -128,6 +132,10 @@ How to read it:
 * Grid lines join clips that are neighbours in the *input*. Where the model tears, folds or twists the input grid, the lines tangle.
 * An Isomap view is offered, but it can make a shape look tidier than it is.
 * Code: [`hg/dense_view.py`](hg/dense_view.py), [`hg/dense_viewer.py`](hg/dense_viewer.py). Coordinates: [`results/dense_view.json`](results/dense_view.json). The GPU part was an RTX 4090 on Vast.ai, about 40 minutes of extraction.
+
+<img src="docs/figures/dense_one_ball.gif" width="100%" alt="Five 3-D views of 360 single-ball directions, one per stream, morphing from the first layer to the last. In the Cosmos vision tower the loop is folded onto itself; in the reasoner and generator it opens into a clean ring.">
+
+*360 directions of a single ball, the same five streams, input to output (hue = direction). The vision tower's loop is folded in half: opposite directions coincide.*
 
 **Grid-neighbour score** is the share of each clip's 8 nearest neighbours (in 50 PCs) that are also its neighbours on the input grid. Chance is about 0.004 for two balls and 0.02 for one. The table gives best layer and last layer.
 
